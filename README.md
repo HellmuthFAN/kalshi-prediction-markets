@@ -34,12 +34,6 @@ drag + retail behaviour); measured as `β = Cov(price, profit) / Var(price)`.*
 - **Geometry (var / cov / slope):** `src/cov_var_kalshi.py` → `results/cov_var_kalshi.png`
 - **Gradient + summaries:** `results/kalshi_bias_gradient.png`, `data/kalshi_bias_summary.json`, `data/kalshi_bias_summary2.json`
 
-### 5. Event study — Trump gaggles
-*Researched how Trump press gaggles shifted the odds, timing entries around speech
-events.*
-- **Speech / word-frequency analysis:** `src/trump_speeches_plot.py`, `src/trump_wordfreq.py`, `src/trump_speech_wordfreq.py`, `src/trump_2026_presentation.py`
-- **30-minute event windows:** `src/kalshi_30min_pull.py`, `src/kalshi_30min_analyze.py`, `src/kalshi_30min_v2.py` → `results/kalshi_bias_30min.png`
-
 ---
 
 ## Layout
