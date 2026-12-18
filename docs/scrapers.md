@@ -37,25 +37,17 @@ calls the API, to look up the word behind each ticker.
 
 ## Before you run anything
 
-**1. Know where files go.** The scripts read and write in a `work/` folder at the top of the repo. It is
+**Check your connection.** Some networks and countries block Kalshi. If kalshi.com does not open in your
+browser, the scrapers will not work either.
+
+**Know where files go.** The scripts read and write in a `work/` folder at the top of the repo. It is
 created the first time you run one, works from any directory, and is ignored by Git. The location is set
 in [`src/utils/paths.py`](../src/utils/paths.py). `trump_speech_wordfreq.py` also looks there for its
 transcript, `Speaker 1 (0000).txt`, which is not in the repo.
 
-**2. Create the series cache.** `kalshi_mention_pull.py` and `kalshi_pol_pull.py` expect
-`kalshi_series_cache.json`, a saved copy of Kalshi's series list. No script in the repo creates it, so
-make it once. Run this from the repo root:
-
-```python
-import json, os, urllib.request
-
-os.makedirs("work", exist_ok=True)
-url = "https://api.elections.kalshi.com/trade-api/v2/series"
-req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-series = json.load(urllib.request.urlopen(req, timeout=60))["series"]
-json.dump(series, open("work/kalshi_series_cache.json", "w"))
-print(len(series), "series saved")
-```
+**The series list is saved.** `kalshi_mention_pull.py` and `kalshi_pol_pull.py` download Kalshi's series
+list on the first run and reuse it as `work/kalshi_series_cache.json`. Delete that file to pick up new
+series.
 
 ## Run the main pipeline
 
@@ -186,7 +178,7 @@ charts in `analysis/`, not the CSVs.
 
 | Symptom | Likely cause |
 |---|---|
-| `FileNotFoundError: ...kalshi_series_cache.json` | Series cache missing. See [step 2](#before-you-run-anything) |
+| `Could not download the series list` | Kalshi cannot be reached from this network |
 | `FileNotFoundError: ...kalshi_mention_raw.json` | Run `kalshi_mention_pull.py` first |
 | Every request times out, or 0 markets are found | Some networks and countries block Kalshi. Check whether kalshi.com opens in a browser |
 | Many HTTP 429 responses | Lower `max_workers` or raise the `time.sleep` value |

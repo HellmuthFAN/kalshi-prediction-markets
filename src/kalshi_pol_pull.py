@@ -2,6 +2,7 @@ import json, urllib.request, urllib.error, urllib.parse, time, threading
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from utils.paths import work_path
+from utils.series import load_series
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 START = time.time()
@@ -22,7 +23,7 @@ def get(url, tries=5, to=30):
 def iso2u(s): return int(datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp())
 
 # classify politician series from cached catalog
-ser = json.load(open(work_path("kalshi_series_cache.json")))
+ser = load_series(get, API)
 SPORT=('TNF','NFL','NBA','MLB','NHL','UFC','GAME','SOCCER','F1','WNBA','PGA','GOLF')
 MEDIA=('FOX','CNN','MSNBC','ROGAN','DRAKE','PODCAST','NEWSNATION','NEWS NATION','LOVE ISL','ALLIN','ALL IN','HAYES','THE VIEW','KIMMEL','FALLON','DAILY SHOW','TAYLOR','KELCE')
 POL=('TRUMP','BIDEN','HARRIS','POWELL','JPOW','FOMC','MAMDANI','STARMER','CROCKETT','BIANCO','COSTA','NEWSOM','DESANTIS','VANCE','ZELENS','PUTIN','MACRON','OBAMA','PRESIDENT','SENATE','CONGRESS','GOVERNOR','MAYOR','MINISTER','DEBATE','SOTU','SPEECH','PRESSER','RATE DECISION')

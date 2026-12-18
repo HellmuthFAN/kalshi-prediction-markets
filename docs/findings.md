@@ -165,6 +165,10 @@ after the change, on one-minute prices rebuilt from the committed trades.
 > The charts in `analysis/` marked † **still use the old rule**. Their source files are not in this repo,
 > so redrawing them needs a fresh download from Kalshi. The old rule probably explains why they show
 > expensive words losing money (−5.2% at 10 minutes and −7.3% at 20).
+>
+> For versions that do not use the old rule, see [calibration](media/calibration.png) and
+> [price against reality by word](media/phrase_price_vs_said.png). Both use only the committed Trump data.
+> The bid/ask charts have no replacement, because the committed data has no quotes.
 
 ### What is still uncertain
 

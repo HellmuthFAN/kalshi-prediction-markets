@@ -103,7 +103,7 @@ python src/make_docs_media.py calibration   # or just one
 ```
 
 This works offline from the committed data. The scrapers need an internet
-connection that can reach Kalshi and a [one-time setup step](docs/scrapers.md#before-you-run-anything).
+connection that can reach Kalshi: see [before you run anything](docs/scrapers.md#before-you-run-anything).
 
 Load the data yourself:
 
