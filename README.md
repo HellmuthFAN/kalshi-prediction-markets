@@ -1,82 +1,131 @@
-# Kalshi Prediction-Market Mispricing — "Mention" Markets
+# Kalshi "Mention" Markets: are the odds right?
 
-Quantitative research into pricing inefficiencies on [Kalshi](https://kalshi.com)
-political **"mention" markets** — contracts on whether a politician says a given word
-in an upcoming speech. All data is pulled from Kalshi's **public** trade API.
+On [Kalshi](https://kalshi.com) you can trade on whether a politician will say a particular word in an
+upcoming speech. This project collects those markets from Kalshi's public API and asks whether the
+prices match what was actually said.
 
----
+![Six word markets from one speech, with prices moving as it is delivered](docs/media/odds_race.gif)
 
-## Findings
+*Real trades from the 1 April 2026 Address to the Nation. NATO was priced at 91¢ just before the
+speech and was never said. "Stock Market" was priced at 20¢ and was.*
 
-### 1. Adjusted-odds engine
-Scraped 30,000+ word-mention contracts via the Kalshi API and built adjusted
-pre-speech odds, benchmarked against live market prices.
-`src/kalshi_mention_pull.py`, `src/kalshi_quote_pull.py`, `src/kalshi_mention_analyze.py`,
-`src/kalshi_quote_leads.py` → `results/phrase_odds_adjusted_v2.xlsx`
+**New here?** Read [how it works](#how-a-mention-market-works) below and keep the
+[glossary](docs/glossary.md) open.
 
-### 2. Cointegration hedging across correlated words
-Hedged correlated word markets by tracking the implied probabilities of co-occurring
-words. `src/trump_themes_chains.py` → `results/trump_phrase_correlations_80pct.xlsx`
+| Guide | What is in it |
+|---|---|
+| [Glossary](docs/glossary.md) | Every market, statistics and code term in plain English |
+| [Scrapers](docs/scrapers.md) | Each scraper: what it requests, how it works, how to run it |
+| [Findings and methods](docs/findings.md) | Results, formulas, known problems, and the full chart gallery |
+| [Data dictionary](docs/data-dictionary.md) | Every file and column |
 
-### 3. Liquidity edge
-Low-liquidity words carried higher variance — and thus more tradable mispricing.
-`src/kalshi_quote_analyze.py`
+## How a mention market works
 
-### 4. Favourite–longshot bias
-Low-odds contracts were more crowded and overpriced than high-odds ones (fee/tax drag +
-retail behaviour), measured as `β = Cov(price, profit) / Var(price)`.
-`src/kalshi_bias_scan.py`, `src/kalshi_bias_scan2.py`, `src/cov_var_kalshi.py`
+![One contract from opening to payout](docs/media/market_anatomy.png)
 
----
+1. Kalshi lists one **YES/NO contract** per word, such as "NASA / Moon".
+2. Traders set the price. A YES price of 58¢ means the market sees roughly a **58% chance**.
+3. If the word is said, YES pays **$1**. If not, it pays **$0**.
 
-## Layout
+If prices are fair, words priced at 58¢ should be said about 58% of the time. Checking that is called
+**calibration**, and it is the core of this project.
 
+## What the data shows
+
+These results come from the data committed here: 1,190 word contracts across 41 Trump events,
+19 March to 20 May 2026. Six contracts have no pre-speech price, which leaves 1,184 for pricing tests.
+
+### 1. Pre-speech prices were close to fair
+
+<img src="docs/media/calibration.png" width="560" alt="Calibration curve close to the 45 degree line, with 95% intervals">
+
+The average contract was priced at 46.7¢, and 48.2% of the words were said. That gap is within
+sampling noise.
+
+### 2. A hint of favourite–longshot bias
+
+Cheap words (under 25¢) were said a little **less** often than priced, and expensive words (over 75¢)
+a little **more** often. The bias slope is +0.06 just before the speech, with a 95% interval of −0.01
+to +0.13, so it could be zero. An hour earlier it is +0.10 (+0.03 to +0.17).
+[Details](docs/findings.md#2-favouritelongshot-bias)
+
+### 3. Quiet markets were not worse priced
+
+<img src="docs/media/liquidity_vs_error.png" width="620" alt="Brier score by number of pre-speech trades">
+
+The most heavily traded words had the **largest** pricing errors in this sample. Much of that is
+because they also tended to be the more uncertain words.
+[Details](docs/findings.md#3-liquidity)
+
+### 4. Some words travel together
+
+<img src="docs/media/cooccurrence_heatmap.png" width="620" alt="Heatmap of how often pairs of words are said in the same speech">
+
+The sample sizes are small, so this is a description rather than a trading rule.
+[Details](docs/findings.md#4-word-co-occurrence)
+
+> [!IMPORTANT]
+> Some older charts in `analysis/` estimate the speech start with a rule that often fires hours too
+> early. Read [the speech-start problem](docs/findings.md#the-speech-start-problem) before relying on
+> their "10 minutes before" labels.
+
+## How the data is collected
+
+![The five stages of the mention scraper](docs/media/scraper_flow.gif)
+
+```mermaid
+flowchart LR
+    API[("Kalshi public API")]
+    API --> M[kalshi_mention_pull.py]
+    M --> R[/kalshi_mention_raw.json/]
+    R --> Q[kalshi_quote_pull.py]
+    R --> Q2[kalshi_quote_pull2.py]
+    API --> Q & Q2
+    R --> A1[kalshi_mention_analyze.py]
+    Q --> A2[kalshi_quote_analyze.py]
+    Q2 --> A3[kalshi_quote_leads.py]
+    A1 & A2 & A3 --> C[["calibration charts"]]
 ```
-src/        data-pull + analysis scripts (Python, Kalshi public API)
-analysis/   charts (filenames describe each chart)
-data/       input datasets
-results/    analysis output workbooks
-```
 
-### analysis/ — what each chart shows
-| File | Shows |
-|------|-------|
-| `favourite_longshot_bias_geometry.png` | Variance / covariance / slope decomposition of the favourite–longshot bias |
-| `favourite_longshot_bias_by_market_group.png` | Bias gradient across market groups |
-| `bias_in_30min_event_windows.png` | Bias measured over 30-minute windows |
-| `pre_speech_odds_vs_actual_calibration.png` | Pre-speech implied odds vs. realised word-say rate |
-| `pre_speech_calibration_t20min.png` | Same calibration at a t-20-minute lead |
-| `quote_calibration_t30min.png` | Bid/ask-quote calibration at a t-30-minute lead |
-| `bidask_quote_calibration.png` | Calibration using bid/ask mid-quotes |
-| `politician_market_calibration.png` | Calibration for politician/official mention markets |
-| `volume_by_probability_liquidity.png` | Traded volume by contract probability (liquidity profile) |
-| `mention_word_frequency.png` | Frequency of words across mention markets |
-| `trump_theme_bridge_word_chains.png` | Thematic "bridge-word" implication chains |
-| `trump_themes_overview.png` | Overview of Trump speech themes |
-| `trump_overall_word_frequency.png` | Overall Trump word frequency |
-| `trump_speech_word_frequency.png` | Per-speech word frequency |
-| `trump_speech_timeline_mar_may_2026.png` | Trump speech timeline, Mar–May 2026 |
+There are eight data-pull scripts. None needs an API key. The [scraper guide](docs/scrapers.md)
+covers each one, including the setup they need first.
 
-### data/
-| File | Contents |
-|------|----------|
-| `all_trades.csv.gz` | Full Kalshi market trade history (gzipped — `gunzip` to use; 110 MB uncompressed) |
-| `pre_speech_outcomes_clean.csv` | Cleaned per-word pre-speech outcomes dataset |
-
-### results/
-| File | Contents |
-|------|----------|
-| `trump_phrase_correlations_80pct.xlsx` | Phrase co-occurrence, P(B\|A) and lift; 80%-confidence implication rules |
-| `phrase_odds_adjusted_v2.xlsx` | Per-phrase raw vs. rank-adjusted hit rate, Brier score, and price mean/std |
-
-## Running
+## Quick start
 
 ```bash
+git clone https://github.com/HellmuthFAN/kalshi-prediction-markets.git
+cd kalshi-prediction-markets
 pip install -r requirements.txt
-python src/kalshi_bias_scan2.py     # re-pulls live settled markets from the public API
-python src/cov_var_kalshi.py        # regenerates the favourite-longshot bias chart
+
+python src/make_docs_media.py               # rebuild every chart and GIF in docs/media
+python src/make_docs_media.py calibration   # or just one
 ```
 
-## Tech
+This works offline from the committed data. The scrapers contain file paths from the original machine
+and need a [one-time path change](docs/scrapers.md#before-you-run-anything) first.
 
-Python · NumPy · pandas · SciPy · Matplotlib · openpyxl · Kalshi public trade API
+Load the data yourself:
+
+```python
+import pandas as pd
+
+words  = pd.read_csv("data/pre_speech_outcomes_clean.csv")   # one row per word per speech
+trades = pd.read_csv("data/all_trades.csv.gz")               # 857,311 trades; pandas unzips it
+```
+
+## Repository layout
+
+```
+src/        scrapers, analysis scripts, and make_docs_media.py
+data/       word outcomes and trade history
+results/    Excel workbooks: adjusted phrase odds, phrase co-occurrence
+analysis/   original charts (explained in docs/findings.md)
+docs/       guides, plus docs/media for the charts and GIFs above
+```
+
+## Disclaimer
+
+A personal research project, not affiliated with Kalshi and not financial advice. Returns quoted here
+ignore trading fees unless stated, and past prices do not predict future ones.
+
+Licensed under [MIT](LICENSE).
