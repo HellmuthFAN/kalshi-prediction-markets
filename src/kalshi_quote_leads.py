@@ -1,7 +1,8 @@
 import json, numpy as np, bisect
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
 
-rows = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_quote_seq.json"))
+rows = json.load(open(work_path("kalshi_quote_seq.json")))
 def ba_at(seq, q):
     ts = [p[0] for p in seq]; i = bisect.bisect_right(ts, q) - 1
     if i < 0: return None
@@ -57,5 +58,5 @@ a2.set_title("All leads overlaid (YES mid) — does the bias change with lead ti
 a2.set_xlabel("YES mid-quote before speech"); a2.set_ylabel("actual rate"); a2.set_xlim(0,1); a2.set_ylim(0,1); a2.legend(loc='upper left'); a2.grid(alpha=.3)
 fig.suptitle("Politician MENTION words — YES quote calibration at t-30 (and t-10/20 for context)", fontsize=14, weight='bold')
 fig.tight_layout(rect=[0,0,1,0.95])
-out = r"C:\Users\Riyan\Downloads\kalshi_quote_t30.png"
+out = work_path("kalshi_quote_t30.png")
 fig.savefig(out, dpi=130); print("\nsaved", out)

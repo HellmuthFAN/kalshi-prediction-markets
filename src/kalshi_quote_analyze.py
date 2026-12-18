@@ -1,7 +1,8 @@
 import json, numpy as np
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
 
-rows = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_quote_raw.json"))
+rows = json.load(open(work_path("kalshi_quote_raw.json")))
 
 def build(lead):  # '10' or '20'
     pts = []
@@ -44,5 +45,5 @@ for ax, lead, col in [(axes[0], '10', '#6a1b9a'), (axes[1], '20', '#1b5e20')]:
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.legend(loc='upper left'); ax.grid(alpha=.3)
 fig.suptitle("Politician MENTION words: calibration using YES bid/ask MID (not last trade)", fontsize=14, weight='bold')
 fig.tight_layout(rect=[0, 0, 1, 0.95])
-out = r"C:\Users\Riyan\Downloads\kalshi_quote_calibration.png"
+out = work_path("kalshi_quote_calibration.png")
 fig.savefig(out, dpi=130); print("saved", out)

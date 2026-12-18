@@ -65,9 +65,10 @@ The sample sizes are small, so this is a description rather than a trading rule.
 [Details](docs/findings.md#4-word-co-occurrence)
 
 > [!IMPORTANT]
-> Some older charts in `analysis/` estimate the speech start with a rule that often fires hours too
-> early. Read [the speech-start problem](docs/findings.md#the-speech-start-problem) before relying on
-> their "10 minutes before" labels.
+> Some older charts in `analysis/` estimated the speech start with a rule that often fired hours too
+> early. The scripts are fixed, but those charts have not been redrawn. Read
+> [the speech-start problem](docs/findings.md#the-speech-start-problem) before relying on their
+> "10 minutes before" labels.
 
 ## How the data is collected
 
@@ -101,8 +102,8 @@ python src/make_docs_media.py               # rebuild every chart and GIF in doc
 python src/make_docs_media.py calibration   # or just one
 ```
 
-This works offline from the committed data. The scrapers contain file paths from the original machine
-and need a [one-time path change](docs/scrapers.md#before-you-run-anything) first.
+This works offline from the committed data. The scrapers need an internet
+connection that can reach Kalshi and a [one-time setup step](docs/scrapers.md#before-you-run-anything).
 
 Load the data yourself:
 

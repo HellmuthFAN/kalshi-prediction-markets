@@ -2,6 +2,8 @@ import json, urllib.request, urllib.parse, collections, bisect
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import numpy as np
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
+from utils.speech import speech_start
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 def get(u, tries=4):
@@ -16,7 +18,7 @@ def get(u, tries=4):
     return None
 
 # 1) which series did we use? derive from raw tickers
-raw = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_mention_raw.json"))
+raw = json.load(open(work_path("kalshi_mention_raw.json")))
 series = sorted(set(w['ticker'].split('-')[0] for w in raw))
 
 # 2) re-enumerate to map ticker -> word (yes_sub_title)
@@ -38,7 +40,7 @@ with ThreadPoolExecutor(max_workers=6) as ex:
         wordmap.update(f.result())
 print("word labels mapped:", len(wordmap))
 
-# 3) recompute the 1,620 points and attach word
+# 3) compute the pre-speech points and attach word
 by_ev = collections.defaultdict(list)
 for w in raw: by_ev[w['event']].append(w)
 def price_at(seq, q):
@@ -47,9 +49,9 @@ def price_at(seq, q):
 BAD = ('does not qualify', 'none of', 'cancel', 'event does not')
 pts = []
 for ev, ws in by_ev.items():
-    yj = [w['jump'] for w in ws if w['win'] == 1 and w['jump']]
-    if not yj: continue
-    t = min(yj); q = t - 600
+    t = speech_start(ws)
+    if t is None: continue
+    q = t - 600
     for w in ws:
         if not w['seq'] or w['seq'][0][0] > q: continue
         px = price_at(w['seq'], q)
@@ -92,5 +94,5 @@ ax.set_xlabel("pre-speech implied chance the word is said")
 ax.set_ylabel("actual rate the word was said")
 ax.set_title(f"Politician mention WORDS: implied vs actual (n={len(rows)} words, >=4 appearances each)\n"
              "below 45° = overpriced (market expects it more than it happens)", weight='bold')
-out = r"C:\Users\Riyan\Downloads\kalshi_words.png"
+out = work_path("kalshi_words.png")
 fig.tight_layout(); fig.savefig(out, dpi=130); print("\nsaved", out)

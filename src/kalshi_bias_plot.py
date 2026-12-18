@@ -2,9 +2,10 @@ import json, numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from utils.paths import work_path
 
-raw = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_bias_raw2.json"))
-summ = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_bias_summary2.json"))
+raw = json.load(open(work_path("kalshi_bias_raw2.json")))
+summ = json.load(open(work_path("kalshi_bias_summary2.json")))
 
 # order by bias slope (descending)
 order = sorted(summ.keys(), key=lambda g: -summ[g]['beta'])
@@ -55,5 +56,5 @@ axB.set_xlim(0, 1); axB.set_ylim(0, 1); axB.legend(fontsize=9, loc='upper left')
 fig.suptitle("Live Kalshi favorite-longshot bias  —  100,460 settled markets (sports excluded)",
              fontsize=15, weight='bold')
 fig.tight_layout(rect=[0, 0, 1, 0.95])
-out = r"C:\Users\Riyan\Downloads\kalshi_bias_gradient.png"
+out = work_path("kalshi_bias_gradient.png")
 fig.savefig(out, dpi=130); print("saved:", out)
