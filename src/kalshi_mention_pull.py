@@ -1,6 +1,8 @@
 import json, urllib.request, urllib.error, urllib.parse, time, threading
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from utils.paths import work_path
+from utils.series import load_series
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 START = time.time(); el = lambda: int(time.time() - START)
@@ -29,7 +31,7 @@ def cprice(c):
     if yb and ya and float(yb) > 0 and float(ya) > 0: return (float(yb) + float(ya)) / 2
     return None
 
-ser = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_series_cache.json"))
+ser = load_series(get, API)
 SPORT=('TNF','NFL','NBA','MLB','NHL','UFC','GAME','SOCCER','F1','WNBA','PGA','GOLF')
 MEDIA=('FOX','CNN','MSNBC','ROGAN','DRAKE','PODCAST','NEWSNATION','NEWS NATION','LOVE ISL','ALLIN','ALL IN','HAYES','THE VIEW','KIMMEL','FALLON','DAILY SHOW','TAYLOR','KELCE')
 POL=('TRUMP','BIDEN','HARRIS','POWELL','JPOW','FOMC','MAMDANI','STARMER','CROCKETT','BIANCO','COSTA','NEWSOM','DESANTIS','VANCE','ZELENS','PUTIN','MACRON','OBAMA','KAMALA','PRESIDENT','SENATE','CONGRESS','GOVERNOR','MAYOR','MINISTER','DEBATE','SOTU','SPEECH','PRESSER','RATE DECISION')
@@ -75,17 +77,13 @@ def pull(w):
             v = cprice(c)
             if v is not None: raw.append((c['end_period_ts'], round(v, 4)))
     raw.sort()
-    jump = None
-    if w['win'] == 1:
-        for ts, v in raw:
-            if v >= 0.9: jump = ts; break
     comp = []; last = None
     for ts, v in raw:
         if v != last: comp.append([ts, v]); last = v
     time.sleep(0.05)
-    return {'ticker': w['ticker'], 'event': w['event'], 'win': w['win'], 'vol': w['vol'], 'seq': comp, 'jump': jump}
+    return {'ticker': w['ticker'], 'event': w['event'], 'win': w['win'], 'vol': w['vol'], 'seq': comp}
 
-RAW = r"C:\Users\Riyan\Downloads\kalshi_mention_raw.json"
+RAW = work_path("kalshi_mention_raw.json")
 out = []; done = [0]; lock = threading.Lock(); N = len(words)
 with ThreadPoolExecutor(max_workers=4) as ex:
     for f in as_completed([ex.submit(pull, w) for w in words]):

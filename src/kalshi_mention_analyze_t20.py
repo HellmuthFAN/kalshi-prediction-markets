@@ -1,7 +1,9 @@
 import json, numpy as np, collections, bisect
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
+from utils.speech import speech_start
 
-words = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_mention_raw.json"))
+words = json.load(open(work_path("kalshi_mention_raw.json")))
 by_ev = collections.defaultdict(list)
 for w in words: by_ev[w['event']].append(w)
 
@@ -10,12 +12,12 @@ def price_at(seq, q):
     i = bisect.bisect_right(ts, q) - 1
     return seq[i][1] if i >= 0 else None
 
-LEAD = 1200   # 20 minutes before first word -> YES
+LEAD = 1200   # 20 minutes before the speech
 points = []; nojump = 0; cov_drop = 0; contrib_events = set()
 for ev, ws in by_ev.items():
-    yj = [w['jump'] for w in ws if w['win'] == 1 and w['jump']]
-    if not yj: nojump += 1; continue
-    t = min(yj); q = t - LEAD
+    t = speech_start(ws)
+    if t is None: nojump += 1; continue
+    q = t - LEAD
     for w in ws:
         seq = w['seq']
         if not seq: continue
@@ -51,5 +53,5 @@ ax.set_title(f"Politician MENTION markets — pre-speech (t-20min) odds vs actua
 ax.set_xlabel("pre-speech price (t-20min) = implied chance the word is said")
 ax.set_ylabel("actual rate the word was said")
 ax.set_xlim(0,1); ax.set_ylim(0,1); ax.legend(loc='upper left'); ax.grid(alpha=.3)
-out = r"C:\Users\Riyan\Downloads\kalshi_mention_t20.png"
+out = work_path("kalshi_mention_t20.png")
 fig.tight_layout(); fig.savefig(out, dpi=130); print("saved", out)

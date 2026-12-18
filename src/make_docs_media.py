@@ -328,10 +328,10 @@ def scraper_flow(words, joined):
          "One-minute bars for the last 24 hours.\nFour workers; back off on HTTP 429.",
          "[time, 0.58], [time, 0.61], … [time, 0.99]"),
         ("4. Save", "kalshi_mention_raw.json",
-         "Store only price changes, plus the\nfirst minute a winning word hit 90¢.",
-         "{ticker, event, win, vol, seq, jump}"),
+         "Store only the moments when\nthe price changed.",
+         "{ticker, event, win, vol, seq}"),
         ("5. Analyse", "kalshi_mention_analyze.py",
-         "Read each word’s price 10 minutes before\nthe anchor and compare with the result.",
+         "Read each word’s price 10 minutes before\nthe speech and compare with the result.",
          "price 0.58   →   said: 1"),
     ]
     fig, ax = plt.subplots(figsize=(10, 5.6))
@@ -367,14 +367,14 @@ def scraper_flow(words, joined):
 
 
 def anchor_problem(words, joined):
-    """Replay of the 'first winner to reach 90c' rule on one event."""
+    """Replay of the scripts' old 'first winner to reach 90c' rule on one event."""
     grid = np.arange(-720, 34, 2.0)
     winners = words[(words.event_ticker == DEMO) & (words.outcome_yes == 1)].phrase
     Y = {p: path_of(joined, p, grid) for p in winners}
     show = {"Nuclear": ORANGE, "NASA / Moon": BLUE, "Trump": AQUA}
     fig, ax = plt.subplots(figsize=(10, 5.8))
     fig.subplots_adjust(left=0.075, right=0.965, top=0.80, bottom=0.12)
-    title(fig, "Why the 90¢ rule can misjudge when a speech starts",
+    title(fig, "Why the old 90¢ rule misjudged when a speech starts",
           f"{DEMO_NAME}. Three words that were later said, in hours from the speech.")
     ax.axhline(90, color=MUTED, lw=1.5, ls=(0, (4, 3)))
     ax.text(-11.9, 84, "90¢ trigger", color=MUTED)
@@ -383,9 +383,9 @@ def anchor_problem(words, joined):
            xlabel="hours from the dataset’s speech start")
     lines = {p: ax.plot([], [], color=c, lw=2, label=p)[0] for p, c in show.items()}
     ax.legend(loc="lower left", bbox_to_anchor=(0.0, 0.02), ncol=3, frameon=False)
-    a = ax.annotate("“Nuclear” is already above 90¢,\nso the rule has fired long before\nthe first word is spoken",
+    a = ax.annotate("“Nuclear” is already above 90¢,\nso the old rule fired long before\nthe first word was spoken",
                     (-9, 94), (-9.2, 60), arrowprops=dict(arrowstyle="-", color=MUTED))
-    b = ax.annotate("Speech start\nin the dataset", (0, 62), (-5.6, 66),
+    b = ax.annotate("The new 99¢ rule fires here,\nat the dataset’s speech start", (0, 62), (-5.6, 60),
                     arrowprops=dict(arrowstyle="-", color=MUTED))
     frames = 70
 

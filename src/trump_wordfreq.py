@@ -4,6 +4,7 @@ Visualize bragging words and out-of-context tangents.
 """
 import matplotlib.pyplot as plt
 import numpy as np
+from utils.paths import work_path
 
 # Word -> total mentions across all 11 speeches
 data = {
@@ -114,6 +115,6 @@ fig.text(0.5, 0.01,
          ha="center", color="#6b7280", fontsize=8.5, style="italic")
 
 plt.tight_layout(rect=[0, 0.03, 1, 1])
-out = r"C:\Users\Riyan\Downloads\trump_wordfreq.png"
+out = work_path("trump_wordfreq.png")
 plt.savefig(out, dpi=160, facecolor="#0a0a0a", bbox_inches="tight")
 print(f"Saved -> {out}")

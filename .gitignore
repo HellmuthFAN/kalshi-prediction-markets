@@ -17,3 +17,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Files the scripts read and write (see docs/scrapers.md)
+work/

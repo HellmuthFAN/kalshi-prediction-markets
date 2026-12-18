@@ -1,5 +1,6 @@
 import json, urllib.request, urllib.parse, time, collections
 import numpy as np
+from utils.paths import work_path
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 def get(url, tries=3):
@@ -87,6 +88,6 @@ for g, f in res:
     print(f"{g:33}{f['n']:>5}{f['meanp']*100:>6.0f}c{f['beta']:>+8.3f}{f['alpha']:>+7.3f}"
           f"{f['avg']*100:>+7.1f}%{f['cheap']*100:>+9.1f}%({f['nc']:>3}){f['dear']*100:>+7.1f}%({f['nd']:>3})")
 
-json.dump({g: v for g, v in groups.items()}, open(r"C:\Users\Riyan\Downloads\kalshi_bias_raw2.json", "w"))
-json.dump({g: f for g, f in res}, open(r"C:\Users\Riyan\Downloads\kalshi_bias_summary2.json", "w"))
-print("\nMORE BIASED = higher 'bias b' AND more negative 'cheap<25c' return. saved json to Downloads.")
+json.dump({g: v for g, v in groups.items()}, open(work_path("kalshi_bias_raw2.json"), "w"))
+json.dump({g: f for g, f in res}, open(work_path("kalshi_bias_summary2.json"), "w"))
+print("\nMORE BIASED = higher 'bias b' AND more negative 'cheap<25c' return. saved json to work/.")

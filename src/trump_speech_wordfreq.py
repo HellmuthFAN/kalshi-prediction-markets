@@ -4,9 +4,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from collections import Counter
+from utils.paths import work_path
 
 # ── Read file ─────────────────────────────────────────────────────────────────
-with open(r"C:\Users\Riyan\Downloads\Speaker 1 (0000).txt", encoding="utf-8") as f:
+with open(work_path("Speaker 1 (0000).txt"), encoding="utf-8") as f:
     raw = f.read()
 
 # ── Extract ONLY Trump's spoken lines ─────────────────────────────────────────
@@ -205,7 +206,7 @@ ax.legend(
 )
 
 plt.tight_layout(rect=[0, 0, 1, 0.925])
-out = r"C:\Users\Riyan\Downloads\trump_speech_wordfreq.png"
+out = work_path("trump_speech_wordfreq.png")
 plt.savefig(out, dpi=160, bbox_inches="tight", facecolor=fig.get_facecolor())
 print(f"Saved: {out}")
 
