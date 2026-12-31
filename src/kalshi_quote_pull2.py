@@ -1,5 +1,7 @@
 import json, urllib.request, urllib.error, time, threading, bisect, collections
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from utils.paths import work_path
+from utils.speech import speech_start
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 START = time.time(); el = lambda: int(time.time() - START)
@@ -17,14 +19,13 @@ def get(url, tries=5, to=45):
             time.sleep(0.5 * (t + 1))
     return None
 
-raw = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_mention_raw.json"))
+raw = json.load(open(work_path("kalshi_mention_raw.json")))
 by_ev = collections.defaultdict(list)
 for w in raw: by_ev[w['event']].append(w)
 jobs = []
 for ev, ws in by_ev.items():
-    yj = [w['jump'] for w in ws if w['win'] == 1 and w['jump']]
-    if not yj: continue
-    t = min(yj)
+    t = speech_start(ws)
+    if t is None: continue
     for w in ws:
         jobs.append({'ticker': w['ticker'], 'series': w['ticker'].split('-')[0],
                      'event': ev, 'win': w['win'], 'vol': w['vol'], 't': t})
@@ -46,7 +47,7 @@ def pull(j):
     time.sleep(0.05)
     return {'ticker': j['ticker'], 'event': j['event'], 'win': j['win'], 'vol': j['vol'], 't': t, 'ba': seq}
 
-OUT = r"C:\Users\Riyan\Downloads\kalshi_quote_seq.json"
+OUT = work_path("kalshi_quote_seq.json")
 out = []; done = [0]; lock = threading.Lock(); N = len(jobs)
 with ThreadPoolExecutor(max_workers=4) as ex:
     for f in as_completed([ex.submit(pull, j) for j in jobs]):

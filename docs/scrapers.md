@@ -37,35 +37,17 @@ calls the API, to look up the word behind each ticker.
 
 ## Before you run anything
 
-**1. Change the file paths.** The scripts read and write under `C:\Users\Riyan\Downloads\`. From the
-repo root, this points them all at a local `work/` folder:
+**Check your connection.** Some networks and countries block Kalshi. If kalshi.com does not open in your
+browser, the scrapers will not work either.
 
-```bash
-python - <<'EOF'
-from pathlib import Path
-Path("work").mkdir(exist_ok=True)
-for f in Path("src").glob("*.py"):
-    s = f.read_text(encoding="utf-8")
-    f.write_text(s.replace("C:\\Users\\Riyan\\Downloads\\", "work/"), encoding="utf-8")
-EOF
-```
+**Know where files go.** The scripts read and write in a `work/` folder at the top of the repo. It is
+created the first time you run one, works from any directory, and is ignored by Git. The location is set
+in [`src/utils/paths.py`](../src/utils/paths.py). `trump_speech_wordfreq.py` also looks there for its
+transcript, `Speaker 1 (0000).txt`, which is not in the repo.
 
-On Windows, save the lines between the `EOF` markers as a `.py` file and run that instead. Always run
-the scripts from the repo root afterwards, because `work/` is a relative path.
-
-**2. Create the series cache.** `kalshi_mention_pull.py` and `kalshi_pol_pull.py` expect
-`kalshi_series_cache.json`, a saved copy of Kalshi's series list. No script in the repo creates it, so
-make it once:
-
-```python
-import json, urllib.request
-
-url = "https://api.elections.kalshi.com/trade-api/v2/series"
-req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-series = json.load(urllib.request.urlopen(req, timeout=60))["series"]
-json.dump(series, open("work/kalshi_series_cache.json", "w"))
-print(len(series), "series saved")
-```
+**The series list is saved.** `kalshi_mention_pull.py` and `kalshi_pol_pull.py` download Kalshi's series
+list on the first run and reuse it as `work/kalshi_series_cache.json`. Delete that file to pick up new
+series.
 
 ## Run the main pipeline
 
@@ -139,10 +121,10 @@ not resume: running again starts from the beginning.
 and title. Sports, earnings calls and media are filtered out, and what matches a politician keyword
 (`TRUMP`, `POWELL`, `DEBATE`…) is kept. A politician missing from the list is missed.
 
-**Estimating speech start.** Kalshi does not publish when a speech begins. The mention scraper records
-the first minute each winning word reaches 90¢ (`jump`), and the analysis uses the earliest one in the
-event as the start. This often fires far too early. See
-[the speech-start problem](findings.md#the-speech-start-problem).
+**Estimating speech start.** Kalshi does not publish when a speech begins. The analysis
+finds the minute each winning word reached 99¢ **and stayed there**, then uses the earliest one in the
+event as the start. The rule is in [`src/utils/speech.py`](../src/utils/speech.py). It replaced an older
+one that often fired hours early: see [the speech-start problem](findings.md#the-speech-start-problem).
 
 ## Each scraper in detail
 
@@ -157,11 +139,11 @@ Each output record:
 
 ```json
 {"ticker": "KXTRUMPMENTION-26APR01-NASA", "event": "KXTRUMPMENTION-26APR01",
- "win": 1, "vol": 12345.0, "seq": [[1775089260, 0.58], [1775091780, 0.99]], "jump": 1775091780}
+ "win": 1, "vol": 12345.0, "seq": [[1775089260, 0.58], [1775091780, 0.99]]}
 ```
 
-*Values are illustrative.* `win` is 1 if the word was said, `seq` is a list of `[unix time, price]`
-changes, and `jump` is the first time a winner reached 0.90.
+*Values are illustrative.* `win` is 1 if the word was said, and `seq` is a list of `[unix time, price]`
+changes. Files from older versions also have a `jump` field, which is now ignored.
 
 ### `kalshi_quote_pull.py` and `kalshi_quote_pull2.py`
 
@@ -196,8 +178,7 @@ charts in `analysis/`, not the CSVs.
 
 | Symptom | Likely cause |
 |---|---|
-| `FileNotFoundError: C:\Users\Riyan\...` | Paths not changed yet. See [step 1](#before-you-run-anything) |
-| `FileNotFoundError: ...kalshi_series_cache.json` | Series cache missing. See [step 2](#before-you-run-anything) |
+| `Could not download the series list` | Kalshi cannot be reached from this network |
 | `FileNotFoundError: ...kalshi_mention_raw.json` | Run `kalshi_mention_pull.py` first |
 | Every request times out, or 0 markets are found | Some networks and countries block Kalshi. Check whether kalshi.com opens in a browser |
 | Many HTTP 429 responses | Lower `max_workers` or raise the `time.sleep` value |

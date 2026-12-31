@@ -1,5 +1,6 @@
 import json, urllib.request, urllib.parse, time, collections
 import numpy as np
+from utils.paths import work_path
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 
@@ -88,7 +89,7 @@ for g, f in res:
           f"{f['avg_ret']*100:>+6.1f}% {f['cheap_ret']*100:>+8.1f}%({f['n_cheap']:>2}) {f['dear_ret']*100:>+6.1f}%({f['n_dear']:>2})")
 
 json.dump({g: rows for g, rows in groups.items()},
-          open(r"C:\Users\Riyan\Downloads\kalshi_bias_raw.json", "w"))
-json.dump({g: f for g, f in res}, open(r"C:\Users\Riyan\Downloads\kalshi_bias_summary.json", "w"))
-print("\nsaved raw + summary json to Downloads")
+          open(work_path("kalshi_bias_raw.json"), "w"))
+json.dump({g: f for g, f in res}, open(work_path("kalshi_bias_summary.json"), "w"))
+print("\nsaved raw + summary json to work/")
 print("interpretation: bias b > 0 & negative avg cheap return = favorite-longshot bias present (more biased = higher b).")

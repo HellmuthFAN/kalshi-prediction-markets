@@ -1,6 +1,8 @@
 import json, urllib.request, urllib.error, time, threading, bisect
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from utils.paths import work_path
+from utils.speech import speech_start
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 START = time.time(); el = lambda: int(time.time() - START)
@@ -18,7 +20,7 @@ def get(url, tries=5, to=40):
             time.sleep(0.5 * (t + 1))
     return None
 
-raw = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_mention_raw.json"))
+raw = json.load(open(work_path("kalshi_mention_raw.json")))
 import collections
 by_ev = collections.defaultdict(list)
 for w in raw: by_ev[w['event']].append(w)
@@ -29,9 +31,8 @@ def price_at(seq, q):
 # build per-word jobs (only anchorable events), carry t + last-trade prices for comparison
 jobs = []
 for ev, ws in by_ev.items():
-    yj = [w['jump'] for w in ws if w['win'] == 1 and w['jump']]
-    if not yj: continue
-    t = min(yj)
+    t = speech_start(ws)
+    if t is None: continue
     for w in ws:
         jobs.append({'ticker': w['ticker'], 'series': w['ticker'].split('-')[0], 'event': ev,
                      'win': w['win'], 'vol': w['vol'], 't': t,
@@ -62,7 +63,7 @@ def pull(j):
             'bid10': ba10[0] if ba10 else None, 'ask10': ba10[1] if ba10 else None,
             'bid20': ba20[0] if ba20 else None, 'ask20': ba20[1] if ba20 else None}
 
-OUT = r"C:\Users\Riyan\Downloads\kalshi_quote_raw.json"
+OUT = work_path("kalshi_quote_raw.json")
 out = []; done = [0]; lock = threading.Lock(); N = len(jobs)
 with ThreadPoolExecutor(max_workers=4) as ex:
     for f in as_completed([ex.submit(pull, j) for j in jobs]):

@@ -124,32 +124,60 @@ events that appear in both data files.
 Every "before the speech" price depends on knowing when the speech began, and Kalshi does not publish
 that.
 
-The scripts `kalshi_mention_analyze.py`, `kalshi_mention_analyze_t20.py`, `kalshi_words_plot.py`,
-`kalshi_quote_pull.py` and `kalshi_quote_pull2.py` use the first minute that **any winning word reaches
-90¢**. But a near-certain word can trade above 90¢ many hours early:
+### The old rule
 
-![The 90 cent rule firing long before the speech](media/anchor_problem.gif)
+The scripts used to take the first minute that **any winning word reached 90¢**. But a near-certain word
+can trade above 90¢ many hours early:
 
-Replaying the rule on the 27 events with committed trades:
+![The old 90 cent rule firing long before the speech](media/anchor_problem.gif)
+
+Replaying it on the 27 events with committed trades:
 
 - It fired more than 10 minutes before the dataset's speech start in **26 of 27** events.
 - The median was about **14 hours** early.
-- It creates **selection bias**. Before the anchor, no winning word has reached 90¢ yet, so any word
-  priced that high must be a loser. Expensive words look worse than they are.
+- It created **selection bias**. Before that moment no winning word has reached 90¢ yet, so any word
+  priced that high must be a loser. Expensive words looked worse than they were.
 
-The effect is large enough to flip a result:
+### The new rule
 
-| Same trades, price 10 min before the anchor | Words | `b` | Return over 75¢ |
+The scripts now take the first minute that a winning word reaches **99¢ and stays there** until its
+market closes. A word that touches 99¢ early and falls back no longer counts. The rule is in
+[`src/utils/speech.py`](../src/utils/speech.py).
+
+On the same 27 events it lands within 5 minutes of the dataset's start in **25**. Of the other two:
+
+- **11 May** is about 50 minutes earlier. Five words settled within four minutes there, so the dataset's
+  start may be the late one.
+- **28 April** is 17 minutes later. The dataset had no resolution trade to use and fell back on volume.
+
+### What it changes
+
+| Same trades, price 10 min before the start | Words | `b` | Return over 75¢ |
 |---|---:|---:|---:|
-| Anchor: first winner at 90¢ | 239 | −0.053 | −6.5¢ |
-| Anchor: dataset's speech start | 805 | +0.074 | +2.8¢ |
+| Old rule: first winner at 90¢ | 233 | −0.074 | −4.9¢ |
+| **New rule: first winner to settle at 99¢** | 805 | +0.095 | +3.6¢ |
+| Dataset's speech start | 805 | +0.075 | +2.8¢ |
 
-That probably explains why the last-trade charts show expensive words losing money (−5.2% at 10 minutes
-and −7.3% at 20). The replay uses trades on 27 Trump events, while the originals used candlesticks on a
-wider set, so it shows the size of the problem and not a correction.
+The first two rows come from running `kalshi_mention_pull.py` and `kalshi_mention_analyze.py`, before and
+after the change, on one-minute prices rebuilt from the committed trades.
 
-`kalshi_pol_pull.py` uses the same rule but only looks at the last four hours, which limits the damage
-without removing it.
+> [!WARNING]
+> The charts in `analysis/` marked † **still use the old rule**. Their source files are not in this repo,
+> so redrawing them needs a fresh download from Kalshi. The old rule probably explains why they show
+> expensive words losing money (−5.2% at 10 minutes and −7.3% at 20).
+>
+> For versions that do not use the old rule, see [calibration](media/calibration.png) and
+> [price against reality by word](media/phrase_price_vs_said.png). Both use only the committed Trump data.
+> The bid/ask charts have no replacement, because the committed data has no quotes.
+
+### What is still uncertain
+
+**The new rule looks backwards.** It needs the final prices, so it suits analysis and cannot tell you live
+that a speech has begun.
+
+**It is similar to the dataset's own method**, so their agreement is not independent proof. One separate
+check supports it. In all 27 events, trading was busier in the 20 minutes after the new start than in
+the period from 30 to 10 minutes before it, typically about three times as busy.
 
 **The dataset's own start time is also an estimate.** For 1,145 of 1,190 rows it is 10 seconds before
 the first market resolved. A speech normally begins some time before its first listed word, so a few
@@ -168,7 +196,7 @@ the first market resolved. A speech normally begins some time before its first l
 
 ## Chart gallery
 
-Charts marked † use the 90¢ rule above. "Hand-entered" means the numbers or layout are written in the
+Charts marked † use the old 90¢ rule above. "Hand-entered" means the numbers or layout are written in the
 script.
 
 ### Calibration and bias

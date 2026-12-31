@@ -1,7 +1,8 @@
 import json, numpy as np
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
 
-rows = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_30min_raw.json"))
+rows = json.load(open(work_path("kalshi_30min_raw.json")))
 # keep genuine lead (>=20 min before close) so price isn't already settled
 rows = [r for r in rows if r.get('lead', 0) >= 20 and 0.0 < r['p30'] < 1.0]
 print("usable rows (lead>=20min):", len(rows))
@@ -35,7 +36,7 @@ res = [(g, f) for g, f in res if f]; res.sort(key=lambda x: -x[1]['beta'])
 pooled = fit([r for r in rows if not r['g'].endswith('(skip)')])
 
 # compare to last-trade betas
-try: last = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_bias_summary2.json"))
+try: last = json.load(open(work_path("kalshi_bias_summary2.json")))
 except: last = {}
 
 print("\n===== BIAS GRADIENT @ 30-MIN-BEFORE-CLOSE PRICE (decontaminated) =====")
@@ -77,4 +78,4 @@ axB.set_xlabel('bias slope b'); axB.set_title('Bias slope by market: 30-min vs l
 axB.legend(fontsize=9); axB.grid(axis='x',alpha=.3)
 fig.suptitle(f'Kalshi favorite-longshot bias, de-contaminated (price 30 min before resolution)  —  n={pooled["n"]}',fontsize=14,weight='bold')
 fig.tight_layout(rect=[0,0,1,0.95])
-out=r"C:\Users\Riyan\Downloads\kalshi_bias_30min.png"; fig.savefig(out,dpi=130); print("\nsaved",out)
+out=work_path("kalshi_bias_30min.png"); fig.savefig(out,dpi=130); print("\nsaved",out)

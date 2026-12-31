@@ -73,7 +73,8 @@
 | **Anchor (`t`)** | The moment used as speech start in a calculation. |
 | **t-10, t-20, t-30** | 10, 20 or 30 minutes before the anchor. |
 | **Lead time** | How long before the anchor a price is read. |
-| **Jump** | In the scrapers, the first minute a winning word reached 90¢. |
+| **Settled** | In the scripts, when a winning word reached 99¢ and stayed there. The first one in an event marks the speech start. |
+| **Jump** | The older version of that rule: the first minute a winning word reached 90¢. No longer used. |
 | **Cliff** | An alternative start estimate in the dataset (`speech_start_cliff_utc`). |
 | **Pre-speech price** | The last price before the estimated start. |
 

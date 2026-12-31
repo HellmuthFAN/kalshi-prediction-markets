@@ -4,6 +4,7 @@ With INTERSECTING words (bridge words belong to 2+ themes).
 """
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
+from utils.paths import work_path
 
 # Theme colors
 COLORS = {
@@ -223,6 +224,6 @@ ax.text(11, legend_y - 0.45,
         ha="center", va="center", fontsize=8.5, color="#6b7280", style="italic")
 
 plt.tight_layout()
-out = r"C:\Users\Riyan\Downloads\trump_themes_chains.png"
+out = work_path("trump_themes_chains.png")
 plt.savefig(out, dpi=160, facecolor="#0a0a0a", bbox_inches="tight")
 print(f"Saved -> {out}")

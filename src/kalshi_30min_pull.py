@@ -2,6 +2,7 @@ import json, urllib.request, urllib.parse, time
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
+from utils.paths import work_path
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 def get(url, tries=4):
@@ -86,5 +87,5 @@ with ThreadPoolExecutor(max_workers=12) as ex:
             if done[0] % 1000 == 0: print(f"  candles {done[0]}/{len(sel)}", flush=True)
         if r: out.append(r)
 print("usable 30-min-prior prices:", len(out), flush=True)
-json.dump(out, open(r"C:\Users\Riyan\Downloads\kalshi_30min_raw.json", "w"))
+json.dump(out, open(work_path("kalshi_30min_raw.json"), "w"))
 print("saved kalshi_30min_raw.json", flush=True)

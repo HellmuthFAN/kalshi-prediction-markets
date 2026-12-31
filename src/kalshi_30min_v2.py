@@ -1,6 +1,7 @@
 import json, urllib.request, urllib.error, urllib.parse, time, threading
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from utils.paths import work_path
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 def get(url, tries=5):
@@ -48,7 +49,7 @@ CAP = 1600
 sel = cand[:CAP]
 print("candlestick pulling:", len(sel), "(workers=5, 429-safe, incremental save)", flush=True)
 
-OUT = r"C:\Users\Riyan\Downloads\kalshi_30min_raw.json"
+OUT = work_path("kalshi_30min_raw.json")
 def p30(x):
     end = int(datetime.fromisoformat(x['close'].replace('Z', '+00:00')).timestamp()); start = end - 3600
     d = get(f"{API}/series/{x['series']}/markets/{x['ticker']}/candlesticks?start_ts={start}&end_ts={end}&period_interval=1")

@@ -1,7 +1,9 @@
 import json, numpy as np, collections, bisect
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
+from utils.speech import speech_start
 
-words = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_mention_raw.json"))
+words = json.load(open(work_path("kalshi_mention_raw.json")))
 by_ev = collections.defaultdict(list)
 for w in words: by_ev[w['event']].append(w)
 
@@ -12,9 +14,9 @@ def price_at(seq, q):
 
 points = []; nojump = 0; cov_drop = 0; contrib_events = set()
 for ev, ws in by_ev.items():
-    yj = [w['jump'] for w in ws if w['win'] == 1 and w['jump']]
-    if not yj: nojump += 1; continue
-    t = min(yj); q = t - 600                      # 10 min before first word -> YES
+    t = speech_start(ws)
+    if t is None: nojump += 1; continue
+    q = t - 600                                   # 10 min before the speech
     for w in ws:
         seq = w['seq']
         if not seq: continue
@@ -24,7 +26,7 @@ for ev, ws in by_ev.items():
         points.append((px, w['win'], ev, w['vol'])); contrib_events.add(ev)
 
 print(f"events: {len(by_ev)} | anchorable: {len(by_ev)-nojump} | contributing: {len(contrib_events)}")
-print(f"word-points: {len(points)} | dropped (opened after t-10min): {cov_drop} | no-jump events: {nojump}")
+print(f"word-points: {len(points)} | dropped (opened after t-10min): {cov_drop} | events with no speech start: {nojump}")
 
 p = np.array([x[0] for x in points]); y = np.array([x[1] for x in points])
 beta = np.cov(p, y, bias=True)[0,1]/p.var() - 1.0
@@ -50,5 +52,5 @@ ax.set_title(f"Politician MENTION markets — pre-speech (t-10min) odds vs actua
 ax.set_xlabel("pre-speech price = implied chance the word is said")
 ax.set_ylabel("actual rate the word was said")
 ax.set_xlim(0,1); ax.set_ylim(0,1); ax.legend(loc='upper left'); ax.grid(alpha=.3)
-out = r"C:\Users\Riyan\Downloads\kalshi_mention_calibration.png"
+out = work_path("kalshi_mention_calibration.png")
 fig.tight_layout(); fig.savefig(out, dpi=130); print("\nsaved", out)

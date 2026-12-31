@@ -3,6 +3,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from utils.paths import work_path
 
 # x = contract PRICE (cents).  y = average PROFIT at that price = payout - price (cents).
 # Cheap contracts lose (negative profit), expensive ones gain -> favorite-longshot bias.
@@ -82,7 +83,7 @@ ax.legend(loc="upper left", fontsize=9)
 fig.suptitle("Kalshi favorite-longshot bias:  x = price,  y = profit (payout - price)",
              fontsize=15, weight="bold")
 fig.tight_layout(rect=[0, 0, 1, 0.95])
-out = r"C:\Users\Riyan\Downloads\cov_var_kalshi.png"
+out = work_path("cov_var_kalshi.png")
 fig.savefig(out, dpi=130)
 print("saved:", out)
 print(f"mean price={pbar:.1f}c, mean profit={ybar:.2f}c, Var(price)={var_p:.1f}, "

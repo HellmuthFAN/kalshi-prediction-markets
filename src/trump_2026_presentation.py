@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, Rectangle
 import numpy as np
+from utils.paths import work_path
 
 # 2026 speeches and their per-word frequency
 speeches_2026 = ["Davos\n1/21/26\n62 min", "Prayer Bfst\n2/5/26\n76 min",
@@ -192,6 +193,6 @@ fig.text(0.5, -0.005,
          ha="center", color="#6b7280", fontsize=9, style="italic")
 
 plt.tight_layout(rect=[0, 0.02, 1, 0.92])
-out = r"C:\Users\Riyan\Downloads\trump_2026_presentation.png"
+out = work_path("trump_2026_presentation.png")
 plt.savefig(out, dpi=160, facecolor="#0a0a0a", bbox_inches="tight")
 print(f"Saved -> {out}")

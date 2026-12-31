@@ -1,17 +1,18 @@
 import json, numpy as np, collections
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from utils.paths import work_path
+from utils.speech import speech_start
 
-words = json.load(open(r"C:\Users\Riyan\Downloads\kalshi_pol_raw.json"))
+words = json.load(open(work_path("kalshi_pol_raw.json")))
 by_ev = collections.defaultdict(list)
 for w in words: by_ev[w['event']].append(w)
 
 points = []         # (pre_price, win, event, vol)
 skip_no_t = 0
 for ev, ws in by_ev.items():
-    yes_jumps = [w['jump'] for w in ws if w['win'] == 1 and w['jump']]
-    if not yes_jumps:
+    t = speech_start(ws)
+    if t is None:
         skip_no_t += 1; continue
-    t = min(yes_jumps)                       # first word -> YES = speech anchor
     tgt = t - 600                            # 10 minutes before
     for w in ws:
         seq = w['seq']
@@ -22,7 +23,7 @@ for ev, ws in by_ev.items():
         if 0.0 < px < 1.0:
             points.append((px, w['win'], ev, w['vol']))
 
-print(f"events: {len(by_ev)} | usable (with t): {len(by_ev)-skip_no_t} | skipped(no YES jump): {skip_no_t}")
+print(f"events: {len(by_ev)} | usable (with t): {len(by_ev)-skip_no_t} | skipped(no speech start): {skip_no_t}")
 print(f"pre-speech word-points: {len(points)} across {len(set(p[2] for p in points))} speeches")
 
 p = np.array([x[0] for x in points]); y = np.array([x[1] for x in points])
@@ -47,5 +48,5 @@ ax.set_title(f"Politician mention markets: pre-speech (t-10min) odds vs actual\n
 ax.set_xlabel("pre-speech price = market's implied chance the word is said")
 ax.set_ylabel("actual rate the word was said")
 ax.set_xlim(0,1); ax.set_ylim(0,1); ax.legend(loc='upper left'); ax.grid(alpha=.3)
-out = r"C:\Users\Riyan\Downloads\kalshi_politician_calibration.png"
+out = work_path("kalshi_politician_calibration.png")
 fig.tight_layout(); fig.savefig(out, dpi=130); print("\nsaved", out)

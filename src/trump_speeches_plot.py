@@ -5,6 +5,7 @@ import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch
 import numpy as np
 from datetime import datetime
+from utils.paths import work_path
 
 # ── Data ──────────────────────────────────────────────────────────────────────
 speeches = [
@@ -271,6 +272,6 @@ fig.text(
 )
 
 plt.tight_layout(rect=[0, 0.005, 1, 0.975])
-out = r"C:\Users\Riyan\Downloads\trump_speeches_march_may_2026.png"
+out = work_path("trump_speeches_march_may_2026.png")
 plt.savefig(out, dpi=160, bbox_inches="tight", facecolor=fig.get_facecolor())
 print(f"Saved: {out}")
